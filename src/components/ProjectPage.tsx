@@ -5,6 +5,7 @@ import {
   MdChevronLeft,
   MdChevronRight,
   MdClose,
+  MdPlayArrow,
 } from "react-icons/md";
 import { FaGithub } from "react-icons/fa6";
 import { GlassCard } from "./Glass";
@@ -17,6 +18,7 @@ import {
   type ProjectImage,
 } from "../data/portfolioContent";
 import { subpageScroller } from "../router";
+import { thumbProps } from "./utils/thumb";
 import "./styles/ProjectPage.css";
 // The full-size photo viewer looks the same as the certificates' one
 import "./styles/CertificatesPage.css";
@@ -37,6 +39,44 @@ const fitPhoto = (img: HTMLImageElement) => {
   img
     .closest<HTMLElement>(".project-page-photo")
     ?.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+};
+
+// The video's own poster with a play button. YouTube's player is about a
+// megabyte of script that kept the page busy as it opened, so it loads only
+// once the visitor asks for the video (and then starts playing right away)
+const Video = ({ id, title }: { id: string; title: string }) => {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="project-page-video">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      ) : (
+        <button
+          type="button"
+          className="project-page-video-poster"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play video: ${title}`}
+          data-cursor="disable"
+        >
+          <img
+            src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <span className="project-page-video-play" aria-hidden="true">
+            <MdPlayArrow />
+          </span>
+        </button>
+      )}
+    </div>
+  );
 };
 
 const ProjectPage = ({ slug }: { slug: string }) => {
@@ -187,16 +227,7 @@ const ProjectPage = ({ slug }: { slug: string }) => {
               {videos.length > 0 && (
                 <div className="project-page-videos">
                   {videos.map((id) => (
-                    <div className="project-page-video" key={id}>
-                      <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
-                        title={`${project.title} video`}
-                        loading="lazy"
-                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    </div>
+                    <Video id={id} title={`${project.title} video`} key={id} />
                   ))}
                 </div>
               )}
@@ -228,7 +259,7 @@ const ProjectPage = ({ slug }: { slug: string }) => {
                       >
                         <span className="project-page-photo-frame">
                           <img
-                            src={image.src}
+                            {...thumbProps(image.src)}
                             alt={image.caption}
                             loading="lazy"
                             ref={(img) => {
@@ -264,7 +295,7 @@ const ProjectPage = ({ slug }: { slug: string }) => {
                     <>
                       {award.image && (
                         <span className="project-page-award-photo">
-                          <img src={award.image} alt="" loading="lazy" />
+                          <img {...thumbProps(award.image)} alt="" loading="lazy" />
                         </span>
                       )}
                       <span className="project-page-award-text">
@@ -307,7 +338,9 @@ const ProjectPage = ({ slug }: { slug: string }) => {
                     key={other.slug}
                   >
                     <span className="project-page-related-photo">
-                      {other.image && <img src={other.image} alt="" loading="lazy" />}
+                      {other.image && (
+                        <img {...thumbProps(other.image)} alt="" loading="lazy" />
+                      )}
                     </span>
                     <span className="project-page-related-text">
                       <strong>{other.title}</strong>

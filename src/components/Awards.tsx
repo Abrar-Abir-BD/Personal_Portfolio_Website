@@ -11,6 +11,7 @@ import { GlassCard, GlassSection } from "./Glass";
 import { Award, awards } from "../data/portfolioContent";
 import { scrollToSection } from "./Navbar";
 import { countryOf, flags } from "./utils/flags";
+import { thumbProps } from "./utils/thumb";
 import "./styles/Sections.css";
 
 // How many awards show before "View all"
@@ -53,7 +54,7 @@ const AwardCard = ({ award, isNew }: { award: Award; isNew: boolean }) => {
     >
       <div className="awards-photo">
         {award.image ? (
-          <img src={award.image} alt={award.title} loading="lazy" />
+          <img {...thumbProps(award.image)} alt={award.title} loading="lazy" />
         ) : (
           <span className="awards-photo-empty">Add image</span>
         )}

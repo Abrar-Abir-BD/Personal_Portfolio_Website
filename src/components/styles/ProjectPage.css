@@ -228,6 +228,54 @@
   height: 100%;
   border: 0;
 }
+/* Before it plays: the video's poster (YouTube's 4:3 frame, cropped to
+   16:9) with a play button */
+.project-page-video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.project-page-video-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-page-video-play {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: 34px;
+  color: #ffffff;
+  background: rgba(5, 9, 19, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0px 10px 30px -10px rgba(0, 0, 0, 0.8);
+  transition: background 0.25s, transform 0.25s;
+}
+.project-page-video-poster:hover .project-page-video-play,
+.project-page-video-poster:focus-visible .project-page-video-play {
+  background: #e62117;
+  transform: scale(1.06);
+}
+/* Inside the frame: its rounded corners clip anything outside */
+.project-page-video-poster:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
 
 /* Sections */
 .project-page-section {

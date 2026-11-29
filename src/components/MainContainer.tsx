@@ -15,6 +15,7 @@ import Certificates from "./Certificates";
 import Media from "./Media";
 import Moments from "./Moments";
 import setSplitText from "./utils/splitText";
+import { skipOffscreenSections } from "./utils/offscreenSections";
 import { useLoading } from "../context/LoadingProvider";
 import { onAwayChange } from "../router";
 
@@ -34,6 +35,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     // Split once here; after that ScrollTrigger's own (debounced) refresh on
     // resize re-splits the text, so a resize event only checks the layout
     setSplitText();
+    const stopSkipping = skipOffscreenSections();
     const resizeHandler = () => setIsDesktopView(window.innerWidth > 1024);
     window.addEventListener("resize", resizeHandler);
     // Back from another page by a link to a section (/#projects): go there.
@@ -46,6 +48,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     return () => {
       window.removeEventListener("resize", resizeHandler);
       stopListening();
+      stopSkipping();
     };
   }, [finishLoading]);
 

@@ -1,6 +1,7 @@
 import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
 import { scrollToSection, smoother } from "../Navbar";
+import { isAway, onAwayChange } from "../../router";
 import { prefersReducedMotion } from "./reducedMotion";
 
 export function initialFX() {
@@ -43,6 +44,9 @@ export function initialFX() {
       y: 0,
       stagger: 0.02,
       delay: 0.2,
+      // Played once: done, the letters drop what it left on them. Each
+      // letter's leftover transform was more work on every scroll frame
+      clearProps: "transform,opacity",
     }
   );
 
@@ -53,8 +57,11 @@ export function initialFX() {
       .toArray<HTMLElement>(selector)
       .map((el) => new SplitText(el, TextProps));
   const roles = split(".landing-role");
-  // Every role but the first waits below the line until its turn
-  roles.slice(1).forEach((word) => gsap.set(word.chars, { yPercent: 110 }));
+  // Every role but the first waits below the line, hidden, until its turn
+  roles.slice(1).forEach((word) => {
+    gsap.set(word.chars, { yPercent: 110 });
+    gsap.set(word.elements, { visibility: "hidden" });
+  });
 
   gsap.fromTo(
     roles[0].chars,
@@ -66,6 +73,7 @@ export function initialFX() {
       y: 0,
       stagger: 0.02,
       delay: 0.2,
+      clearProps: "transform,opacity",
     }
   );
 
@@ -89,21 +97,40 @@ function rotateRoles(words: SplitText[]) {
   if (words.length < 2) return;
   const hold = 4;
   const swap = 1.2;
+  const stagger = 0.1;
   const tween = {
     duration: swap,
     ease: "power3.inOut",
-    stagger: 0.1,
+    stagger,
     immediateRender: false,
   };
   const tl = gsap.timeline({ repeat: -1 });
   words.forEach((word, k) => {
     const next = words[(k + 1) % words.length];
     const at = hold + k * (hold + swap + 1);
-    tl.fromTo(word.chars, { yPercent: 0 }, { yPercent: -110, ...tween }, at).fromTo(
-      next.chars,
-      { yPercent: 110 },
-      { yPercent: 0, ...tween },
-      at
-    );
+    // Out of sight once its last letter has gone: hidden, so the waiting
+    // roles cost nothing to draw
+    const gone = at + swap + stagger * (word.chars.length - 1);
+    tl.set(next.elements, { visibility: "visible" }, at)
+      .fromTo(word.chars, { yPercent: 0 }, { yPercent: -110, ...tween }, at)
+      .fromTo(next.chars, { yPercent: 110 }, { yPercent: 0, ...tween }, at)
+      .set(word.elements, { visibility: "hidden" }, gone);
   });
+
+  // Only runs while it can be seen. It used to run forever, scrolled away or
+  // under a project page, and each swap moved dozens of letters inside the
+  // page the smooth scroller carries, so every scroll frame had extra work
+  const box = words[0].elements[0]?.parentElement;
+  let onScreen = true;
+  const update = () => {
+    if (onScreen && !isAway()) tl.resume();
+    else tl.pause();
+  };
+  if (box && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    }).observe(box);
+  }
+  onAwayChange(update);
 }

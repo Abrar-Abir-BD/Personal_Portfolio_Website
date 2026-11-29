@@ -36,6 +36,19 @@ const widthWatcher =
       })
     : null;
 
+// The widths the text was last split at ("narrow" below 900px, where it isn't
+// split). A ScrollTrigger refresh only needs a new split when one of these
+// changed: most refreshes come from a "View all" or "Read more" making the
+// page taller, which moves the text but never re-wraps it, and re-splitting
+// for those froze the page for most of a second on slower machines
+let splitAt = "";
+const layoutKey = () =>
+  window.innerWidth < 900
+    ? "narrow"
+    : [...document.querySelectorAll<HTMLElement>(".para, .title")]
+        .map((el) => el.offsetWidth)
+        .join(",");
+
 // A rebuilt reveal starts hidden and only plays on the next scroll. When the
 // page is re-measured while already past its start (e.g. sitting on About
 // after the nav jump, as lazy images load), show it right away instead of
@@ -53,13 +66,16 @@ export default function setSplitText() {
   // still gets split
   if (!listening) {
     listening = true;
-    ScrollTrigger.addEventListener("refresh", () => setSplitText());
+    ScrollTrigger.addEventListener("refresh", () => {
+      if (layoutKey() !== splitAt) setSplitText();
+    });
     // Lines split before the web font arrives were measured in the narrower
     // fallback font; with the real one a line no longer fits and its last
     // word drops onto a line of its own. Split again once fonts are in
     document.fonts?.ready.then(() => setSplitText());
     document.fonts?.addEventListener("loadingdone", () => setSplitText());
   }
+  splitAt = layoutKey();
   if (window.innerWidth < 900) return;
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
   const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
@@ -67,7 +83,14 @@ export default function setSplitText() {
   [...paras, ...titles].forEach((el) => widthWatcher?.observe(el));
 
   const TriggerStart = window.innerWidth <= 1024 ? "top 60%" : "20% 60%";
-  const ToggleAction = "play pause resume reverse";
+  // Scrolled past before it finished (a quick flick, or a nav link to a
+  // section further down): finish it rather than freeze it. Frozen, each
+  // word and letter kept a layer of its own, half faded, until the reader
+  // came back, and the page's every scroll frame paid for all of them
+  const ToggleAction = "play complete none reverse";
+  // Finished, the words and letters let go of their transforms (each one was
+  // more work on every scroll frame); a replay sets them again
+  const clearProps = "transform";
 
   paras.forEach((para: ParaElement) => {
     para.classList.add("visible");
@@ -95,6 +118,7 @@ export default function setSplitText() {
         ease: "power3.out",
         y: 0,
         stagger: 0.02,
+        clearProps,
       }
     );
     showIfPassed(para.anim);
@@ -123,6 +147,7 @@ export default function setSplitText() {
         y: 0,
         rotate: 0,
         stagger: 0.03,
+        clearProps,
       }
     );
     showIfPassed(title.anim);

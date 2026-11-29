@@ -28,6 +28,12 @@
   }
 }
 
+/* Sections far from the screen are left undrawn, at their measured height
+   (see utils/offscreenSections.ts) */
+.skip-offscreen {
+  content-visibility: auto;
+}
+
 /* A project, the art portfolio or the certificates open over the portfolio
    (see router.ts). The portfolio stays loaded underneath, hidden and unable
    to scroll, so going back to it is instant */

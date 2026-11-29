@@ -80,10 +80,29 @@
   transform: scale(0);
   transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d);
 }
+/* Each ring is a plain element centred on its dot (see ProjectAnatomy.tsx):
+   the same 5px circle with a 1.5px line as the dots' SVG would draw. The
+   element pops in with its dot; the ring itself (::after) does the pulsing.
+   Kept apart because the browser can't run both on one element's transform
+   off the main thread, and the endless pulse then ran on it every frame */
+.anatomy-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .anatomy-ring {
-  fill: none;
-  stroke: var(--accentColor);
-  stroke-width: 1.5;
+  position: absolute;
+  width: 11.5px;
+  height: 11.5px;
+  margin: -5.75px 0px 0px -5.75px;
+}
+.anatomy-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accentColor);
+  border-radius: 50%;
 }
 .anatomy-hit {
   fill: transparent;
@@ -98,7 +117,12 @@
 /* Once a dot is in, a ring keeps pulsing out from it */
 .anatomy.is-shown .anatomy-ring {
   transform: scale(1);
+}
+.anatomy.is-shown .anatomy-ring::after {
   animation: anatomy-pulse 2.6s ease-out calc(var(--d) + 0.5s) infinite;
+}
+.anatomy.is-paused .anatomy-ring::after {
+  animation-play-state: paused;
 }
 @keyframes anatomy-pulse {
   0% {
@@ -242,7 +266,8 @@
 /* Everything simply shows, without the reveal, for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .anatomy *,
-  .anatomy *::before {
+  .anatomy *::before,
+  .anatomy *::after {
     transition: none !important;
     animation: none !important;
   }

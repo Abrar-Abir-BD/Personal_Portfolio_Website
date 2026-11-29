@@ -5,6 +5,7 @@ import { FaGithub } from "react-icons/fa6";
 import { GlassSection } from "./Glass";
 import { Project, projects } from "../data/portfolioContent";
 import { scrollToSection } from "./Navbar";
+import { thumbProps } from "./utils/thumb";
 import "./styles/Sections.css";
 
 // How many projects show before "View all projects"
@@ -66,7 +67,7 @@ const Projects = () => {
               data-cursor="disable"
             >
               {project.image ? (
-                <img src={project.image} alt="" loading="lazy" />
+                <img {...thumbProps(project.image)} alt="" loading="lazy" />
               ) : (
                 <span>Add image</span>
               )}

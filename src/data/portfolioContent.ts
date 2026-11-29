@@ -315,6 +315,12 @@ export const art: ArtPortfolio = {
 };
 export const artImage = (name: string, size: "full" | "thumb" = "full") =>
   `/images/art/gallery/${size === "thumb" ? "thumb/" : ""}${name}.webp`;
+// A project or award photo's small copy, for cards and photo grids:
+// "/images/projects/monando/team.webp" -> "/images/projects/monando/thumb/team.webp".
+// The full photos run up to 2000px, and decoding one costs as much as a few
+// dozen of these; the full one is kept for the photo viewer and page heroes.
+// Made by scripts/make-thumbs.py (a test fails if one is missing)
+export const thumbOf = (src: string) => src.replace(/\/(?=[^/]+$)/, "/thumb/");
 // JSON gives `orientation` as plain text; narrow just that field
 export const certificates: Certificate[] = certificatesJson.map((cert) => ({
   ...cert,

@@ -57,8 +57,12 @@ const Scene = () => {
       }
       renderer.setSize(container.width, container.height);
       // Sharp on Retina, but never more than 2x: on high-DPI Windows laptops
-      // (250-300% scaling) full density means 6-9x the pixels every frame
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // (250-300% scaling) full density means 6-9x the pixels every frame.
+      // Phones and tablets stop at 1.5x: their screens run at 2-3x, and their
+      // GPUs drawing the antialiased character at full density was what made
+      // the hero stutter there. On a small screen 1.5x looks the same
+      const touch = window.matchMedia?.("(pointer: coarse)").matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       canvasDiv.current.appendChild(renderer.domElement);
@@ -157,8 +161,10 @@ const Scene = () => {
       document.addEventListener("mousemove", onMouseMove);
       const landingDiv = document.getElementById("landingDiv");
       if (landingDiv) {
-        landingDiv.addEventListener("touchstart", onTouchStart);
-        landingDiv.addEventListener("touchend", onTouchEnd);
+        // Passive: they only watch. Otherwise every swipe starting on the
+        // hero waited for the busy 3D frame to finish before it could scroll
+        landingDiv.addEventListener("touchstart", onTouchStart, { passive: true });
+        landingDiv.addEventListener("touchend", onTouchEnd, { passive: true });
       }
       // Only draw while the character is on screen; once it has scrolled away
       // the GPU is free for the rest of the page

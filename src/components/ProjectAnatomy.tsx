@@ -171,12 +171,27 @@ const ProjectAnatomy = ({
     return () => observer.disconnect();
   }, []);
 
+  // The rings pulse only while the figure is on screen: any running
+  // animation has the browser restyle it on every frame, and scrolled past
+  // it, the rest of the page has nothing else moving
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const box = stage.current;
+    if (!box) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setOnScreen(entry.isIntersecting)
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
   const ready = loaded && (compact || geo !== null);
   const classes = [
     "anatomy",
     compact ? "is-compact" : "is-wide",
     ready && inView ? "is-shown" : "",
     active !== null ? "has-active" : "",
+    onScreen ? "" : "is-paused",
   ].join(" ");
 
   const delay = (i: number) => ({ "--d": `${0.8 + rank[i] * 0.14}s` }) as React.CSSProperties;
@@ -221,6 +236,21 @@ const ProjectAnatomy = ({
             ))}
         </div>
 
+        {/* The rings pulsing out from each dot, under the dots. Not drawn in
+            the SVG: the browser runs an endless animation of plain elements
+            off the main thread, but repaints SVG ones on every frame */}
+        {!compact && geo && (
+          <div className="anatomy-rings" aria-hidden="true">
+            {geo.items.map((item, i) => (
+              <span
+                className="anatomy-ring"
+                style={{ left: item.px, top: item.py, ...delay(i) }}
+                key={i}
+              />
+            ))}
+          </div>
+        )}
+
         {!compact && (
           <svg
             className="anatomy-lines"
@@ -235,7 +265,6 @@ const ProjectAnatomy = ({
                 key={i}
               >
                 <path d={item.path} pathLength={1} />
-                <circle className="anatomy-ring" cx={item.px} cy={item.py} r={5} />
                 <circle className="anatomy-dot" cx={item.px} cy={item.py} r={4.5} />
                 <circle
                   className="anatomy-hit"

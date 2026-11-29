@@ -145,6 +145,13 @@ const Navbar = () => {
         ignoreMobileResize: true,
       });
 
+      // It moves the whole page with a transform on every scroll frame. Told
+      // so, the browser keeps the page's drawn pixels and only moves them;
+      // otherwise it redrew and re-sent them to the GPU on every frame
+      document
+        .getElementById("smooth-content")
+        ?.style.setProperty("will-change", "transform");
+
       smoother.scrollTop(0);
       smoother.paused(true);
       // About and What I Do each catch a scroll that would fly past them

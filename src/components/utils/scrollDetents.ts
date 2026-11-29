@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { ScrollSmoother } from "gsap/ScrollSmoother";
-import { isAway } from "../../router";
+import { isAway, onAwayChange } from "../../router";
 
 // Sections the wheel can't carry the page past in one go. The smooth scroller
 // moves fast enough that a single flick used to fly from the hero straight
@@ -196,16 +196,33 @@ export function createScrollDetents(smoother: ScrollSmoother, speed: number) {
     }
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("keydown", onKey);
-  gsap.ticker.add(tick);
+  // Listening only while the portfolio is showing. The wheel listener has to
+  // be able to cancel the wheel, so while it's attached the browser waits for
+  // the page's script before scrolling on every wheel turn; on a project page
+  // that made scrolling stutter whenever the page was busy (loading photos)
+  let attached = false;
+  const attach = (on: boolean) => {
+    if (on === attached) return;
+    attached = on;
+    if (on) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("keydown", onKey);
+      gsap.ticker.add(tick);
+    } else {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      gsap.ticker.remove(tick);
+      release?.();
+    }
+  };
+  attach(!isAway());
+  const stopWatching = onAwayChange((away) => attach(!away));
 
   return () => {
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("wheel", onWheel);
-    window.removeEventListener("keydown", onKey);
-    gsap.ticker.remove(tick);
+    stopWatching();
+    attach(false);
     stops.forEach((stop) => stop.trigger.kill());
     release = undefined;
   };
