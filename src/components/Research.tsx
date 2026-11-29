@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { MdArrowOutward } from "react-icons/md";
-import { SiIeee, SiTed } from "react-icons/si";
+import { SiGooglescholar, SiIeee, SiResearchgate, SiTed } from "react-icons/si";
 import { GlassCard, GlassSection } from "./Glass";
-import { publications } from "../data/portfolioContent";
+import { contact, publications } from "../data/portfolioContent";
 import { countryOf, flags } from "./utils/flags";
 import "./styles/Sections.css";
 
@@ -49,6 +49,33 @@ const Research = () => {
         </>
       }
     >
+      {/* Research profiles, where the full list of papers lives */}
+      {(contact.googleScholar || contact.researchGate) && (
+        <div className="research-profiles">
+          {contact.googleScholar && (
+            <a
+              href={contact.googleScholar}
+              className="glass-button"
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="disable"
+            >
+              <SiGooglescholar /> Google Scholar <MdArrowOutward />
+            </a>
+          )}
+          {contact.researchGate && (
+            <a
+              href={contact.researchGate}
+              className="glass-button"
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="disable"
+            >
+              <SiResearchgate /> ResearchGate <MdArrowOutward />
+            </a>
+          )}
+        </div>
+      )}
       <div className="research-list">
         {publications.map((paper, index) => (
           <GlassCard

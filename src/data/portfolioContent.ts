@@ -11,7 +11,8 @@
 //   certificates.json  Certificates (main-page carousel and the /certificates page)
 //   media.json         Featured in Media (main-page row and the /media page)
 //   moments.json       Moments from Life
-//   contact.json       personal and work email, phone, GitHub, LinkedIn, YouTube (also used by the side icons)
+//   contact.json       personal and work email, phone, GitHub, LinkedIn, YouTube (also used by the side icons),
+//                      Google Scholar and ResearchGate (shown under Publications)
 // In the list files, add, remove or reorder items freely.
 // Leave `image` as "" to show the glass placeholder, or set it to a file in
 // /public/images (e.g. "/images/my-project.webp").
@@ -60,6 +61,9 @@ export type Contact = {
   github: string;
   linkedin: string;
   youtube: string;
+  // Research profiles, shown under the Publications heading ("" hides one)
+  googleScholar: string;
+  researchGate: string;
   copyrightYear: string;
 };
 

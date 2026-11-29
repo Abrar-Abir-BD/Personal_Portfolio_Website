@@ -635,6 +635,21 @@
 }
 
 /* Research & Publications */
+/* Google Scholar and ResearchGate, under the heading */
+.research-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -24px 0px 32px;
+}
+.research-profiles .glass-button svg:first-child {
+  font-size: 16px;
+}
+@media only screen and (max-width: 900px) {
+  .research-profiles {
+    margin: -12px 0px 24px;
+  }
+}
 .research-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
